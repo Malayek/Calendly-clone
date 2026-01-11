@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TimeFlow – Smart Scheduling</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #06b6d4;
+      --bg: #0f172a;
+      --surface: #020617;
+      --card: #020617;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f87171;
+      --success: #4ade80;
+      --border: #1f2937;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 18px 50px rgba(15, 23, 42, 0.7);
+      --shadow-soft-small: 0 10px 30px rgba(15, 23, 42, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 55%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      font: inherit;
+    }
+
+    input, select, textarea {
+      font: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.8rem;
+      background: #020617;
+      color: var(--text);
+      width: 100%;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Layout */
+
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 1.5rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .logo-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 40%;
+      background: conic-gradient(from 140deg, #0ea5e9, #6366f1, #22c55e, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.7);
+      transform: rotate(-8deg);
+    }
+
+    .logo-badge span {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0b1120;
+    }
+
+    .logo-text-main {
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .logo-text-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .nav-link {
+      font-size: 0.9rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-link:hover {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text);
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 0.5rem 1.2rem;
+      background: #020617;
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.88rem;
+      transition: background 0.15s, box-shadow 0.15s, transform 0.05s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border: none;
+      color: #0b1120;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.6);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 35px rgba(37, 99, 235, 0.7);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.08);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    .btn-small {
+      padding: 0.25rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 840px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      nav {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Hero / marketing side */
+
+    .hero-card {
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 55%),
+                  radial-gradient(circle at top right, rgba(129, 140, 248, 0.18), transparent 60%),
+                  linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 1));
+      border-radius: 26px;
+      padding: 1.8rem 1.8rem 1.6rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      padding: 0.18rem 0.5rem 0.18rem 0.25rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      margin-bottom: 0.9rem;
+      color: var(--muted);
+    }
+
+    .hero-label-pill {
+      border-radius: 999px;
+      padding: 0.16rem 0.5rem;
+      background: #10b981;
+      color: #022c22;
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 26rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero-badge {
+      font-size: 0.74rem;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-footnote {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .hero-footnote span {
+      color: #a5b4fc;
+    }
+
+    .hero-image-strip {
+      margin-top: 1.4rem;
+      display: flex;
+      gap: 0.9rem;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .hero-stacked-card {
+      flex: 1 1 180px;
+      min-width: 0;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 0.85rem 0.9rem;
+      box-shadow: var(--shadow-soft-small);
+    }
+
+    .hero-stacked-title {
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-avatar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .avatar-group {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid #020617;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.7);
+    }
+
+    .avatar + .avatar {
+      margin-left: -0.5rem;
+    }
+
+    .hero-stacked-kpi {
+      text-align: right;
+      font-size: 0.8rem;
+    }
+
+    .hero-stacked-kpi strong {
+      display: block;
+      color: #a5b4fc;
+    }
+
+    .hero-mini-calendar {
+      margin-top: 0.55rem;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.2rem;
+      font-size: 0.65rem;
+    }
+
+    .hero-mini-day {
+      text-align: center;
+      padding: 0.12rem 0;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+    }
+
+    .hero-mini-day.today {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #020617;
+      font-weight: 600;
+    }
+
+    .hero-mini-day.soon {
+      border: 1px solid rgba(129, 230, 217, 0.7);
+      color: #a5f3fc;
+    }
+
+    .hero-side-pill {
+      position: absolute;
+      right: -55px;
+      top: 18%;
+      width: 175px;
+      height: 175px;
+      border-radius: 50%;
+      background: conic-gradient(from 160deg, rgba(59, 130, 246, 0.1), rgba(129, 140, 248, 0.45), rgba(45, 212, 191, 0.06));
+      filter: blur(1px);
+      opacity: 0.5;
+    }
+
+    /* Right column: app */
+
+    .app-card {
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: 24px;
+      padding: 1.3rem 1.3rem 1.1rem;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      min-height: 420px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-tabs {
+      display: flex;
+      gap: 0.4rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      padding: 0.18rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      margin-bottom: 0.5rem;
+    }
+
+    .app-tab {
+      flex: 1;
+      border-radius: 999px;
+      padding: 0.32rem 0.2rem;
+      font-size: 0.8rem;
+      text-align: center;
+      color: var(--muted);
+      background: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-tab.active {
+      color: #e5e7eb;
+      background: radial-gradient(circle at top, rgba(59, 130, 246, 0.7), rgba(37, 99, 235, 0.95));
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.7);
+    }
+
+    .app-tab span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .app-tab-badge {
+      font-size: 0.65rem;
+      padding: 0.02rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      margin-left: 0.35rem;
+      color: #a5b4fc;
+    }
+
+    .app-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .app-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    .app-user-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+    }
+
+    .app-body {
+      flex: 1;
+      display: none;
+      margin-top: 0.4rem;
+    }
+
+    .app-body.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .section-caption {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .chip.success {
+      border-color: rgba(34, 197, 94, 0.8);
+      color: #bbf7d0;
+    }
+
+    .chip.outline {
+      border-style: dashed;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 520px) {
+      .two-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .form-group {
+      margin-bottom: 0.6rem;
+      font-size: 0.78rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.18rem;
+      color: var(--muted);
+    }
+
+    .form-inline {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .tag-checkboxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .tag-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.95);
+      background: rgba(15, 23, 42, 0.95);
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    .tag-checkbox input {
+      width: 11px;
+      height: 11px;
+    }
+
+    .calendar-shell {
+      margin-top: 0.6rem;
+      border-radius: 14px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.2), transparent 60%),
+                  #020617;
+      padding: 0.6rem;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 0.4rem;
+      color: var(--muted);
+    }
+
+    .calendar-month {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .calendar-nav {
+      display: inline-flex;
+      gap: 0.25rem;
+    }
+
+    .icon-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.68rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.2rem;
+      font-size: 0.72rem;
+    }
+
+    .calendar-cell {
+      text-align: center;
+      padding: 0.25rem 0;
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+      min-height: 26px;
+    }
+
+    .calendar-weekday {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .calendar-cell.day {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .calendar-cell.day.disabled {
+      opacity: 0.24;
+      cursor: default;
+    }
+
+    .calendar-cell.day.available {
+      border-color: rgba(56, 189, 248, 0.9);
+    }
+
+    .calendar-cell.day.selected {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-color: transparent;
+      color: #020617;
+      font-weight: 600;
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.8);
+    }
+
+    .calendar-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: #22c55e;
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .slot-list {
+      margin-top: 0.5rem;
+      max-height: 155px;
+      overflow: auto;
+      padding-right: 0.1rem;
+    }
+
+    .slot-pill {
+      padding: 0.3rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.98);
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      width: 100%;
+      margin-bottom: 0.25rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .slot-pill span.time {
+      color: #e5e7eb;
+    }
+
+    .slot-pill:hover {
+      border-color: rgba(59, 130, 246, 0.8);
+    }
+
+    .slot-pill.booked {
+      opacity: 0.4;
+      cursor: default;
+      text-decoration: line-through;
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    .badge.green {
+      border-color: rgba(34, 197, 94, 0.7);
+      color: #86efac;
+    }
+
+    /* Booking form */
+
+    .booking-form {
+      margin-top: 0.7rem;
+      border-radius: 12px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 60%),
+                  #020617;
+      padding: 0.7rem 0.7rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .booking-summary {
+      font-size: 0.75rem;
+      margin-bottom: 0.45rem;
+      color: var(--muted);
+    }
+
+    .booking-summary strong {
+      color: #e5e7eb;
+    }
+
+    .verification-row {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .verification-row button {
+      white-space: nowrap;
+    }
+
+    .note-textarea {
+      min-height: 50px;
+      resize: vertical;
+    }
+
+    .status-banner {
+      margin-top: 0.4rem;
+      border-radius: 10px;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .status-banner.info {
+      background: rgba(37, 99, 235, 0.18);
+      color: #bfdbfe;
+      border: 1px solid rgba(59, 130, 246, 0.7);
+    }
+
+    .status-banner.success {
+      background: rgba(22, 163, 74, 0.18);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.7);
+    }
+
+    .status-banner.error {
+      background: rgba(220, 38, 38, 0.16);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.7);
+    }
+
+    /* Dashboard */
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+    }
+
+    .list-scroll {
+      max-height: 240px;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: #020617;
+      padding: 0.35rem;
+    }
+
+    .meeting-item {
+      border-radius: 10px;
+      padding: 0.5rem 0.55rem;
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.1), transparent 70%),
+                  rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 0.78rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 0.3rem;
+    }
+
+    @media (max-width: 540px) {
+      .meeting-item {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .meeting-main-title {
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .meeting-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .meeting-meta span {
+      margin-right: 0.35rem;
+    }
+
+    .meeting-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.3rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge-chip {
+      font-size: 0.7rem;
+      padding: 0.12rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      color: var(--muted);
+    }
+
+    .badge-chip.upcoming {
+      border-color: rgba(34, 197, 94, 0.8);
+      color: #bbf7d0;
+    }
+
+    .badge-chip.past {
+      border-color: rgba(148, 163, 184, 0.8);
+    }
+
+    .badge-chip.cancelled {
+      border-color: rgba(248, 113, 113, 0.7);
+      color: #fecaca;
+    }
+
+    .dashboard-notice {
+      margin-top: 0.4rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    footer {
+      padding: 0 1.25rem 1rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header>
+      <div class="logo">
+        <div class="logo-badge"><span>TF</span></div>
+        <div>
+          <div class="logo-text-main">TimeFlow</div>
+          <div class="logo-text-sub">Lightweight scheduling canvas</div>
+        </div>
+      </div>
+      <nav>
+        <button class="btn btn-ghost" id="navLoginBtn">
+          <span>Login</span>
+        </button>
+        <button class="btn btn-primary" id="navBookBtn">
+          <span>Book a meeting</span>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Left: Hero / marketing -->
+      <section class="hero-card">
+        <div class="hero-label">
+          <div class="hero-label-pill">New</div>
+          <span>Turn back‑and‑forth emails into one link.</span>
+        </div>
+        <h1 class="hero-title">
+          Stay in flow, not in your inbox.
+        </h1>
+        <p class="hero-subtitle">
+          TimeFlow gives you a simple booking link where people can see when you are free, pick a time,
+          and get instant confirmation – all without leaving your browser.
+        </p>
+        <div class="hero-badges">
+          <span class="hero-badge">Calendar‑first booking</span>
+          <span class="hero-badge">Timezone‑aware slots</span>
+          <span class="hero-badge">Email‑style confirmations</span>
+          <span class="hero-badge">No installs needed</span>
+        </div>
+        <div class="hero-cta-row">
+          <button class="btn btn-primary" id="heroPrimaryBtn">
+            <span>Create my booking page</span> <span>→</span>
+          </button>
+          <button class="btn btn-ghost" id="heroSecondaryBtn">
+            <span>Preview as guest</span>
+          </button>
+        </div>
+        <div class="hero-footnote">
+          No password to remember — sign in with a one‑time code and start sharing your link in under
+          <span>60 seconds</span>.
+        </div>
+
+        <!-- IMAGE STRIP WITH YOUR OWN IMAGES -->
+        <div class="hero-image-strip">
+          <!-- Illustration card with calendar image -->
+          <div class="hero-stacked-card">
+            <div class="hero-stacked-title">VISUAL SCHEDULING</div>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              <img src="images/hero-calendar-abstract.png"
+                   alt="Colorful calendar illustration for scheduling"
+                   style="width:72px;height:72px;border-radius:18px;object-fit:cover;flex-shrink:0;" />
+              <div style="font-size:0.75rem;color:var(--muted);">
+                Drop any abstract calendar or scheduling illustration here as
+                <code>images/hero-calendar-abstract.png</code> to give the hero more visual punch.[web:16]
+              </div>
+            </div>
+          </div>
+
+          <!-- Booking preview mockup image -->
+          <div class="hero-stacked-card">
+            <div class="hero-stacked-title">BOOKING PREVIEW</div>
+            <img src="images/hero-scheduling-ui.png"
+                 alt="TimeFlow booking page mockup"
+                 style="width:100%;border-radius:12px;object-fit:cover;margin-bottom:0.45rem;" />
+            <div style="font-size:0.74rem;color:var(--muted);">
+              Use a Figma‑designed mock of your TimeFlow booking UI here. This is your version,
+              not a Calendly screenshot.
+            </div>
+          </div>
+        </div>
+
+        <!-- Extra mobile preview row -->
+        <div style="margin-top:1.2rem;display:flex;flex-wrap:wrap;gap:0.8rem;align-items:center;">
+          <img src="images/mobile-booking-preview.png"
+               alt="Mobile view of TimeFlow booking screen"
+               style="width:120px;border-radius:24px;box-shadow:0 10px 35px rgba(15,23,42,0.9);object-fit:cover;" />
+          <div style="font-size:0.76rem;color:var(--muted);max-width:14rem;">
+            Show how TimeFlow looks on mobile so visitors know they can schedule from any device.[web:22][web:25]
+          </div>
+        </div>
+
+        <div class="hero-side-pill"></div>
+      </section>
+
+      <!-- Right: App -->
+      <section class="app-card">
+        <div class="app-tabs">
+          <button class="app-tab active" data-target="tab-availability">
+            <span>Availability</span>
+          </button>
+          <button class="app-tab" data-target="tab-book">
+            <span>Book</span><span class="app-tab-badge">Public link</span>
+          </button>
+          <button class="app-tab" data-target="tab-dashboard">
+            <span>Dashboard</span>
+          </button>
+        </div>
+
+        <div class="app-toolbar">
+          <div class="app-user-pill">
+            <div class="app-user-avatar"></div>
+            <span id="userLabel">Guest</span>
+            <span class="pill-dot" id="userStatusDot"></span>
+          </div>
+          <div>
+            <span id="notificationCounter">0 upcoming meetings</span>
+          </div>
+        </div>
+
+        <!-- Availability tab -->
+        <div class="app-body active" id="tab-availability">
+          <div class="section-title">
+            <span>Set your hours</span>
+          </div>
+          <div class="section-caption">
+            Choose which days and times people can book, then share your TimeFlow link.[web:15]
+          </div>
+
+          <div class="chip-row">
+            <span class="chip success" id="publicLinkChip">Link: not created</span>
+            <span class="chip outline">Local‑only demo (no server)</span>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <div class="form-group">
+                <label>Availability days</label>
+                <div class="tag-checkboxes">
+                  <label class="tag-checkbox"><input type="checkbox" value="1" checked />Mon</label>
+                  <label class="tag-checkbox"><input type="checkbox" value="2" checked />Tue</label>
+                  <label class="tag-checkbox"><input type="checkbox" value="3" checked />Wed</label>
+                  <label class="tag-checkbox"><input type="checkbox" value="4" checked />Thu</label>
+                  <label class="tag-checkbox"><input type="checkbox" value="5" checked />Fri</label>
+                  <label class="tag-checkbox"><input type="checkbox" value="6" />Sat</label>
+                  <label class="tag-checkbox"><input type="checkbox" value="0" />Sun</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Daily hours (your timezone)</label>
+                <div class="form-inline">
+                  <input type="time" id="startTime" value="09:00" />
+                  <span style="font-size:0.76rem;color:var(--muted);">to</span>
+                  <input type="time" id="endTime" value="17:00" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Meeting length</label>
+                <select id="slotDuration">
+                  <option value="15">15 minutes</option>
+                  <option value="30" selected>30 minutes</option>
+                  <option value="45">45 minutes</option>
+                  <option value="60">60 minutes</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Buffer between meetings</label>
+                <select id="bufferMinutes">
+                  <option value="0">No buffer</option>
+                  <option value="10">10 minutes</option>
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                </select>
+              </div>
+
+              <button class="btn btn-primary" id="saveAvailabilityBtn" style="margin-top:0.3rem;width:100%;">
+                Save availability & generate link
+              </button>
+            </div>
+
+            <div>
+              <div class="section-title">
+                <span>Magic sign‑in</span>
+              </div>
+              <div class="section-caption">
+                Use a one‑time code instead of a password. Perfect for demos and kiosks.
+              </div>
+
+              <div class="form-group">
+                <label>Email to receive your link</label>
+                <input type="email" id="loginEmail" placeholder="you@example.com" />
+              </div>
+              <div class="form-group verification-row">
+                <input type="text" id="loginCodeInput" placeholder="Enter 6‑digit code" />
+                <button class="btn btn-ghost btn-small" id="sendCodeBtn">Send code</button>
+                <button class="btn btn-primary btn-small" id="verifyCodeBtn">Verify</button>
+              </div>
+              <div class="status-banner info" id="loginStatus">
+                Use any email, a demo code will appear here and in the console.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking tab -->
+        <div class="app-body" id="tab-book">
+          <div class="section-title">
+            <span>Book a meeting</span>
+          </div>
+          <div class="section-caption">
+            Pick a date to see your host’s live availability, then choose a time that works.[web:15]
+          </div>
+
+          <div class="two-col">
+            <div>
+              <div class="calendar-shell">
+                <div class="calendar-header">
+                  <div>
+                    <div class="calendar-month" id="calendarMonthLabel"></div>
+                    <div style="font-size:0.7rem;color:var(--muted);" id="calendarTimezoneLabel"></div>
+                  </div>
+                  <div class="calendar-nav">
+                    <button class="icon-btn" id="prevMonthBtn">‹</button>
+                    <button class="icon-btn" id="nextMonthBtn">›</button>
+                  </div>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                  <!-- weekdays + days injected via JS -->
+                </div>
+              </div>
+              <div class="status-banner info" style="margin-top:0.5rem;">
+                Tip: dates with a blue border are within the host’s availability window.
+              </div>
+            </div>
+
+            <div>
+              <div class="section-title">
+                <span>Time slots</span>
+              </div>
+              <div class="section-caption">
+                Choose from the open times below. Reserved slots are crossed out in real time.
+              </div>
+              <div class="slot-list" id="slotList">
+                <!-- slots go here -->
+              </div>
+
+              <form class="booking-form" id="bookingForm" style="display:none;">
+                <div class="booking-summary" id="bookingSummary"></div>
+                <div class="form-group">
+                  <label>Your name</label>
+                  <input type="text" id="guestName" placeholder="Guest name" />
+                </div>
+                <div class="form-group">
+                  <label>Your email</label>
+                  <input type="email" id="guestEmail" placeholder="name@example.com" />
+                </div>
+                <div class="form-group">
+                  <label>Agenda (optional)</label>
+                  <textarea id="guestNote" class="note-textarea" placeholder="What would you like to cover?"></textarea>
+                </div>
+                <div class="form-group">
+                  <label>Verification code</label>
+                  <div class="verification-row">
+                    <input type="text" id="bookingVerificationInput" placeholder="Enter 4‑digit code" />
+                    <button type="button" class="btn btn-ghost btn-small" id="sendBookingCodeBtn">
+                      Send code
+                    </button>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:0.4rem;width:100%;">
+                  Confirm booking
+                </button>
+                <div class="status-banner info" id="bookingStatus" style="margin-top:0.4rem;">
+                  A confirmation email preview will appear below; hook this up to your email service in production.
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard tab -->
+        <div class="app-body" id="tab-dashboard">
+          <div class="section-title">
+            <span>Meeting dashboard</span>
+          </div>
+          <div class="section-caption">
+            See everything on your calendar at a glance, and change plans with one click.
+          </div>
+
+          <div class="list-header">
+            <span>Upcoming</span>
+            <span id="upcomingCountLabel">0 scheduled</span>
+          </div>
+          <div class="list-scroll" id="upcomingList">
+            <!-- upcoming meetings -->
+          </div>
+
+          <div class="list-header" style="margin-top:0.45rem;">
+            <span>Past & cancelled</span>
+          </div>
+          <div class="list-scroll" id="pastList">
+            <!-- past meetings -->
+          </div>
+
+          <!-- Dashboard illustrative image -->
+          <div style="display:flex;align-items:center;gap:0.7rem;margin-top:0.7rem;">
+            <img src="images/dashboard-empty-state.svg"
+                 alt="Dashboard illustration showing calendar and tasks"
+                 style="width:72px;height:72px;border-radius:16px;object-fit:cover;flex-shrink:0;" />
+            <div style="font-size:0.75rem;color:var(--muted);">
+              Add an empty‑state or dashboard illustration here to make the management view feel more polished.
+            </div>
+          </div>
+
+          <div class="dashboard-notice">
+            Notifications are simulated locally – a badge appears near the avatar when a meeting is starting soon.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    TimeFlow is a teaching demo inspired by modern scheduling apps, not affiliated with Calendly. Data is stored only in this browser.[web:18]
+  </footer>
+
+  <script>
+    const STORAGE_KEYS = {
+      availability: "timeflow_availability_v1",
+      bookings: "timeflow_bookings_v1",
+      user: "timeflow_user_v1",
+      loginCode: "timeflow_login_code_v1",
+      bookingCode: "timeflow_booking_code_v1"
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function getAvailability() {
+      return loadJSON(STORAGE_KEYS.availability, {
+        days: [1, 2, 3, 4, 5],
+        startTime: "09:00",
+        endTime: "17:00",
+        durationMinutes: 30,
+        bufferMinutes: 0
+      });
+    }
+
+    function setAvailability(av) {
+      saveJSON(STORAGE_KEYS.availability, av);
+    }
+
+    function getBookings() {
+      return loadJSON(STORAGE_KEYS.bookings, []);
+    }
+
+    function setBookings(list) {
+      saveJSON(STORAGE_KEYS.bookings, list);
+    }
+
+    function generateId() {
+      return "id_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    const tabButtons = document.querySelectorAll(".app-tab");
+    const appBodies = document.querySelectorAll(".app-body");
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.target;
+        tabButtons.forEach(b => b.classList.toggle("active", b === btn));
+        appBodies.forEach(body => {
+          body.classList.toggle("active", body.id === target);
+        });
+        if (target === "tab-book") {
+          renderCalendar();
+          renderSlotsForSelectedDate();
+        }
+        if (target === "tab-dashboard") {
+          refreshDashboard();
+        }
+      });
+    });
+
+    document.getElementById("navBookBtn").addEventListener("click", () => {
+      document.querySelector('.app-tab[data-target="tab-book"]').click();
+    });
+
+    document.getElementById("heroPrimaryBtn").addEventListener("click", () => {
+      document.querySelector('.app-tab[data-target="tab-availability"]').click();
+    });
+
+    document.getElementById("heroSecondaryBtn").addEventListener("click", () => {
+      document.querySelector('.app-tab[data-target="tab-book"]').click();
+    });
+
+    document.getElementById("navLoginBtn").addEventListener("click", () => {
+      document.querySelector('.app-tab[data-target="tab-availability"]').click();
+      document.getElementById("loginEmail").focus();
+    });
+
+    const loginEmailInput = document.getElementById("loginEmail");
+    const loginCodeInput = document.getElementById("loginCodeInput");
+    const sendCodeBtn = document.getElementById("sendCodeBtn");
+    const verifyCodeBtn = document.getElementById("verifyCodeBtn");
+    const loginStatus = document.getElementById("loginStatus");
+    const userLabel = document.getElementById("userLabel");
+    const userStatusDot = document.getElementById("userStatusDot");
+    const publicLinkChip = document.getElementById("publicLinkChip");
+
+    function updateUserUI() {
+      const user = loadJSON(STORAGE_KEYS.user, null);
+      if (user && user.email) {
+        userLabel.textContent = user.email;
+        userStatusDot.style.background = "#22c55e";
+        const fakeLink = window.location.origin + window.location.pathname + "#/" + encodeURIComponent(user.email);
+        publicLinkChip.textContent = "Link: " + fakeLink;
+      } else {
+        userLabel.textContent = "Guest";
+        userStatusDot.style.background = "#6b7280";
+        publicLinkChip.textContent = "Link: not created";
+      }
+    }
+
+    function setLoginStatus(type, message) {
+      loginStatus.textContent = message;
+      loginStatus.classList.remove("success", "error", "info");
+      loginStatus.classList.add(type);
+    }
+
+    sendCodeBtn.addEventListener("click", () => {
+      const email = loginEmailInput.value.trim();
+      if (!email) {
+        setLoginStatus("error", "Please enter an email address first.");
+        return;
+      }
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      saveJSON(STORAGE_KEYS.loginCode, { email, code, createdAt: Date.now() });
+      console.log("TimeFlow login code for", email, "→", code);
+      setLoginStatus("success", "Demo code generated. Check the console or enter it here.");
+      loginCodeInput.value = code;
+    });
+
+    verifyCodeBtn.addEventListener("click", () => {
+      const userCode = loginCodeInput.value.trim();
+      const record = loadJSON(STORAGE_KEYS.loginCode, null);
+      if (!record) {
+        setLoginStatus("error", "No code requested yet. Click “Send code” first.");
+        return;
+      }
+      if (Date.now() - record.createdAt > 10 * 60 * 1000) {
+        setLoginStatus("error", "Code expired. Request a new one.");
+        return;
+      }
+      if (userCode !== record.code) {
+        setLoginStatus("error", "That code does not match. Try again.");
+        return;
+      }
+      saveJSON(STORAGE_KEYS.user, { email: record.email });
+      setLoginStatus("success", "Signed in as " + record.email + ". Your personal link is ready.");
+      updateUserUI();
+      refreshDashboard();
+    });
+
+    updateUserUI();
+
+    const availabilityDaysCheckboxes = Array.from(
+      document.querySelectorAll(".tag-checkbox input[type=checkbox]")
+    );
+    const startTimeInput = document.getElementById("startTime");
+    const endTimeInput = document.getElementById("endTime");
+    const slotDurationSelect = document.getElementById("slotDuration");
+    const bufferMinutesSelect = document.getElementById("bufferMinutes");
+    const saveAvailabilityBtn = document.getElementById("saveAvailabilityBtn");
+
+    function loadAvailabilityIntoForm() {
+      const av = getAvailability();
+      availabilityDaysCheckboxes.forEach(cb => {
+        cb.checked = av.days.includes(Number(cb.value));
+      });
+      startTimeInput.value = av.startTime;
+      endTimeInput.value = av.endTime;
+      slotDurationSelect.value = av.durationMinutes;
+      bufferMinutesSelect.value = av.bufferMinutes;
+    }
+
+    loadAvailabilityIntoForm();
+
+    saveAvailabilityBtn.addEventListener("click", () => {
+      const days = availabilityDaysCheckboxes
+        .filter(cb => cb.checked)
+        .map(cb => Number(cb.value));
+      if (!days.length) {
+        alert("Select at least one day.");
+        return;
+      }
+      const startTime = startTimeInput.value || "09:00";
+      const endTime = endTimeInput.value || "17:00";
+      const durationMinutes = Number(slotDurationSelect.value);
+      const bufferMinutes = Number(bufferMinutesSelect.value);
+
+      const av = { days, startTime, endTime, durationMinutes, bufferMinutes };
+      setAvailability(av);
+      renderCalendar();
+      renderSlotsForSelectedDate();
+      alert("Availability updated. The booking calendar now uses your settings.");
+    });
+
+    const calendarGrid = document.getElementById("calendarGrid");
+    const calendarMonthLabel = document.getElementById("calendarMonthLabel");
+    const calendarTimezoneLabel = document.getElementById("calendarTimezoneLabel");
+    const prevMonthBtn = document.getElementById("prevMonthBtn");
+    const nextMonthBtn = document.getElementById("nextMonthBtn");
+
+    let currentMonth = new Date();
+    currentMonth.setDate(1);
+
+    let selectedDate = null;
+
+    function getLocalTimezoneName() {
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone;
+      } catch {
+        return "Local time";
+      }
+    }
+
+    function renderCalendar() {
+      const av = getAvailability();
+      calendarGrid.innerHTML = "";
+
+      calendarMonthLabel.textContent = currentMonth.toLocaleString(undefined, {
+        month: "long",
+        year: "numeric"
+      });
+      calendarTimezoneLabel.textContent = getLocalTimezoneName();
+
+      const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      weekdays.forEach(wd => {
+        const cell = document.createElement("div");
+        cell.className = "calendar-cell calendar-weekday";
+        cell.textContent = wd;
+        calendarGrid.appendChild(cell);
+      });
+
+      const firstDayOfWeek = currentMonth.getDay();
+      const daysInMonth = new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth() + 1,
+        0
+      ).getDate();
+
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.className = "calendar-cell";
+        calendarGrid.appendChild(emptyCell);
+      }
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const bookings = getBookings();
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+        const cell = document.createElement("div");
+        cell.className = "calendar-cell day";
+
+        const isPast = d < today;
+        const isAvailableDay = av.days.includes(d.getDay());
+
+        if (isPast || !isAvailableDay) {
+          cell.classList.add("disabled");
+        } else {
+          cell.classList.add("available");
+        }
+
+        cell.textContent = String(day);
+        cell.dataset.date = d.toISOString().split("T")[0];
+
+        const hasBooking = bookings.some(b => {
+          const bd = new Date(b.startIso);
+          return (
+            bd.getFullYear() === d.getFullYear() &&
+            bd.getMonth() === d.getMonth() &&
+            bd.getDate() === d.getDate() &&
+            b.status === "scheduled"
+          );
+        });
+
+        if (hasBooking) {
+          const dot = document.createElement("div");
+          dot.className = "calendar-dot";
+          cell.appendChild(dot);
+        }
+
+        if (selectedDate && cell.dataset.date === selectedDate) {
+          cell.classList.add("selected");
+        }
+
+        cell.addEventListener("click", () => {
+          if (cell.classList.contains("disabled")) return;
+          selectedDate = cell.dataset.date;
+          document
+            .querySelectorAll(".calendar-cell.day")
+            .forEach(c => c.classList.remove("selected"));
+          cell.classList.add("selected");
+          renderSlotsForSelectedDate();
+        });
+
+        calendarGrid.appendChild(cell);
+      }
+
+      if (!selectedDate) {
+        const firstSelectable = calendarGrid.querySelector(".calendar-cell.day.available");
+        if (firstSelectable) {
+          firstSelectable.click();
+        }
+      }
+    }
+
+    prevMonthBtn.addEventListener("click", () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+      renderCalendar();
+      renderSlotsForSelectedDate();
+    });
+
+    nextMonthBtn.addEventListener("click", () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+      renderCalendar();
+      renderSlotsForSelectedDate();
+    });
+
+    const slotList = document.getElementById("slotList");
+    const bookingForm = document.getElementById("bookingForm");
+    const bookingSummary = document.getElementById("bookingSummary");
+    const guestNameInput = document.getElementById("guestName");
+    const guestEmailInput = document.getElementById("guestEmail");
+    const guestNoteInput = document.getElementById("guestNote");
+    const sendBookingCodeBtn = document.getElementById("sendBookingCodeBtn");
+    const bookingVerificationInput = document.getElementById("bookingVerificationInput");
+    const bookingStatus = document.getElementById("bookingStatus");
+
+    let selectedSlot = null;
+
+    function generateSlotsForDate(dateStr) {
+      const av = getAvailability();
+      const bookings = getBookings();
+      const [year, month, day] = dateStr.split("-").map(Number);
+      const baseDate = new Date(year, month - 1, day);
+
+      const [startHours, startMinutes] = av.startTime.split(":").map(Number);
+      const [endHours, endMinutes] = av.endTime.split(":").map(Number);
+
+      const startDate = new Date(baseDate);
+      startDate.setHours(startHours, startMinutes, 0, 0);
+      const endDate = new Date(baseDate);
+      endDate.setHours(endHours, endMinutes, 0, 0);
+
+      const slots = [];
+      let cursor = new Date(startDate);
+
+      while (cursor < endDate) {
+        const slotStart = new Date(cursor);
+        const slotEnd = new Date(cursor.getTime() + av.durationMinutes * 60 * 1000);
+        const nextStart = new Date(
+          slotEnd.getTime() + av.bufferMinutes * 60 * 1000
+        );
+
+        if (slotEnd > endDate) break;
+
+        const hasConflict = bookings.some(b => {
+          if (b.status !== "scheduled") return false;
+          const bStart = new Date(b.startIso);
+          const bEnd = new Date(b.endIso);
+          return bStart < slotEnd && slotStart < bEnd;
+        });
+
+        slots.push({
+          start: slotStart,
+          end: slotEnd,
+          booked: hasConflict
+        });
+
+        cursor = nextStart;
+      }
+
+      return slots;
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+
+    function renderSlotsForSelectedDate() {
+      slotList.innerHTML = "";
+      bookingForm.style.display = "none";
+      selectedSlot = null;
+
+      if (!selectedDate) return;
+
+      const slots = generateSlotsForDate(selectedDate);
+      if (!slots.length) {
+        slotList.innerHTML =
+          '<div style="font-size:0.76rem;color:var(--muted);">No slots available for this day. Adjust your availability.</div>';
+        return;
+      }
+
+      slots.forEach(slot => {
+        const div = document.createElement("button");
+        div.type = "button";
+        div.className = "slot-pill";
+        if (slot.booked) div.classList.add("booked");
+
+        const label = `${formatTime(slot.start)} – ${formatTime(slot.end)}`;
+        div.innerHTML = `
+          <span class="time">${label}</span>
+          <span class="badge ${slot.booked ? "" : "green"}">
+            ${slot.booked ? "Reserved" : "Available"}
+          </span>
+        `;
+
+        if (!slot.booked) {
+          div.addEventListener("click", () => {
+            document
+              .querySelectorAll(".slot-pill")
+              .forEach(el => el.classList.remove("selected"));
+            div.classList.add("selected");
+            selectedSlot = slot;
+            showBookingFormForSlot(slot);
+          });
+        }
+
+        slotList.appendChild(div);
+      });
+    }
+
+    function setBookingStatus(type, message) {
+      bookingStatus.textContent = message;
+      bookingStatus.classList.remove("success", "error", "info");
+      bookingStatus.classList.add(type);
+    }
+
+    function showBookingFormForSlot(slot) {
+      bookingForm.style.display = "block";
+      const date = new Date(slot.start);
+      const dateLabel = date.toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric"
+      });
+      const timeLabel = `${formatTime(slot.start)} – ${formatTime(slot.end)}`;
+      bookingSummary.innerHTML = `You are booking <strong>${timeLabel}</strong> on <strong>${dateLabel}</strong>.`;
+      setBookingStatus("info", "Enter your details and verification code to complete the booking.");
+    }
+
+    sendBookingCodeBtn.addEventListener("click", () => {
+      const email = guestEmailInput.value.trim();
+      if (!email) {
+        setBookingStatus("error", "Please enter your email first.");
+        return;
+      }
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      saveJSON(STORAGE_KEYS.bookingCode, { email, code, createdAt: Date.now() });
+      console.log("TimeFlow booking code for", email, "→", code);
+      setBookingStatus("success", "Demo booking code generated. Check the console or paste it here.");
+      bookingVerificationInput.value = code;
+    });
+
+    bookingForm.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!selectedSlot) {
+        setBookingStatus("error", "Select a time slot first.");
+        return;
+      }
+
+      const name = guestNameInput.value.trim();
+      const email = guestEmailInput.value.trim();
+      const note = guestNoteInput.value.trim();
+      const codeRecord = loadJSON(STORAGE_KEYS.bookingCode, null);
+      const enteredCode = bookingVerificationInput.value.trim();
+
+      if (!name || !email) {
+        setBookingStatus("error", "Name and email are required.");
+        return;
+      }
+
+      if (!codeRecord || codeRecord.email !== email) {
+        setBookingStatus("error", "No verification code for this email. Click “Send code”.");
+        return;
+      }
+      if (Date.now() - codeRecord.createdAt > 10 * 60 * 1000) {
+        setBookingStatus("error", "Verification code expired. Request a new one.");
+        return;
+      }
+      if (enteredCode !== codeRecord.code) {
+        setBookingStatus("error", "Incorrect verification code.");
+        return;
+      }
+
+      const booking = {
+        id: generateId(),
+        name,
+        email,
+        note,
+        startIso: selectedSlot.start.toISOString(),
+        endIso: selectedSlot.end.toISOString(),
+        status: "scheduled"
+      };
+
+      const all = getBookings();
+      all.push(booking);
+      setBookings(all);
+
+      setBookingStatus(
+        "success",
+        "Booking confirmed! A confirmation email preview is logged in the console."
+      );
+
+      console.log("=== TimeFlow confirmation email ===");
+      console.log("To:", email);
+      console.log("Subject: Your TimeFlow meeting is booked");
+      console.log(
+        `Body: Hi ${name}, your meeting is scheduled on ${bookingSummary.textContent}.`
+      );
+
+      guestNameInput.value = "";
+      guestEmailInput.value = "";
+      guestNoteInput.value = "";
+      bookingVerificationInput.value = "";
+
+      renderSlotsForSelectedDate();
+      refreshDashboard();
+    });
+
+    const upcomingList = document.getElementById("upcomingList");
+    const pastList = document.getElementById("pastList");
+    const upcomingCountLabel = document.getElementById("upcomingCountLabel");
+    const notificationCounter = document.getElementById("notificationCounter");
+
+    function refreshDashboard() {
+      const bookings = getBookings().slice().sort((a, b) => {
+        return new Date(a.startIso) - new Date(b.startIso);
+      });
+
+      const now = new Date();
+      const upcoming = [];
+      const past = [];
+
+      bookings.forEach(b => {
+        const start = new Date(b.startIso);
+        if (b.status === "cancelled" || start < now) {
+          past.push(b);
+        } else {
+          upcoming.push(b);
+        }
+      });
+
+      upcomingCountLabel.textContent = `${upcoming.length} scheduled`;
+      notificationCounter.textContent = `${upcoming.length} upcoming meetings`;
+
+      renderMeetingList(upcomingList, upcoming, false);
+      renderMeetingList(pastList, past, true);
+    }
+
+    function renderMeetingList(container, items, isPastList) {
+      container.innerHTML = "";
+      if (!items.length) {
+        container.innerHTML =
+          '<div style="font-size:0.76rem;color:var(--muted);padding:0.3rem;">No meetings here yet.</div>';
+        return;
+      }
+
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "meeting-item";
+
+        const start = new Date(item.startIso);
+        const end = new Date(item.endIso);
+        const dateLabel = start.toLocaleDateString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric"
+        });
+        const timeLabel = `${formatTime(start)} – ${formatTime(end)}`;
+
+        const statusChip = document.createElement("span");
+        statusChip.className = "badge-chip";
+        if (item.status === "cancelled") {
+          statusChip.classList.add("cancelled");
+          statusChip.textContent = "Cancelled";
+        } else if (isPastList) {
+          statusChip.classList.add("past");
+          statusChip.textContent = "Completed";
+        } else {
+          statusChip.classList.add("upcoming");
+          statusChip.textContent = "Upcoming";
+        }
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <div class="meeting-main-title">${item.name || "Guest"}</div>
+          <div class="meeting-meta">
+            <span>${dateLabel}</span>
+            <span>${timeLabel}</span>
+          </div>
+          <div class="meeting-meta">
+            <span>${item.email}</span>
+          </div>
+        `;
+        left.appendChild(statusChip);
+
+        const right = document.createElement("div");
+        right.className = "meeting-actions";
+
+        if (item.status !== "cancelled" && !isPastList) {
+          const resBtn = document.createElement("button");
+          resBtn.className = "btn btn-ghost btn-small";
+          resBtn.textContent = "Reschedule";
+          resBtn.addEventListener("click", () => {
+            document
+              .querySelector('.app-tab[data-target="tab-book"]')
+              .click();
+            const d = new Date(item.startIso);
+            selectedDate = d.toISOString().split("T")[0];
+            const month = new Date(d.getFullYear(), d.getMonth(), 1);
+            currentMonth = month;
+            renderCalendar();
+            renderSlotsForSelectedDate();
+          });
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.className = "btn btn-danger btn-small";
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.addEventListener("click", () => {
+            if (!confirm("Cancel this meeting?")) return;
+            const list = getBookings();
+            const idx = list.findIndex(b => b.id === item.id);
+            if (idx >= 0) {
+              list[idx].status = "cancelled";
+              setBookings(list);
+              refreshDashboard();
+              renderSlotsForSelectedDate();
+            }
+          });
+
+          right.appendChild(resBtn);
+          right.appendChild(cancelBtn);
+        } else {
+          const viewBtn = document.createElement("button");
+          viewBtn.className = "btn btn-ghost btn-small";
+          viewBtn.textContent = "View notes";
+          viewBtn.addEventListener("click", () => {
+            alert(item.note ? item.note : "No agenda added for this meeting.");
+          });
+          right.appendChild(viewBtn);
+        }
+
+        div.appendChild(left);
+        div.appendChild(right);
+        container.appendChild(div);
+      });
+    }
+
+    renderCalendar();
+    renderSlotsForSelectedDate();
+    refreshDashboard();
+  </script>
+</body>
+</html>
